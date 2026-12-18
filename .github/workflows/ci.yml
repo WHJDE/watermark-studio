@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Syntax check
+        run: node --check app.js && node --check zip.js
+      - name: Verify ZIP writer with Python zipfile
+        run: |
+          node -e "
+          require('./zip.js');
+          const files = [
+            { name: '江南-水印.txt', data: new TextEncoder().encode('hello watermark 你好') },
+            { name: 'b.txt', data: new TextEncoder().encode('second file content') },
+          ];
+          createZip(files).arrayBuffer().then(buf => require('fs').writeFileSync('_ci_test.zip', Buffer.from(buf)));
+          "
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("_ci_test.zip") as z:
+              assert z.testzip() is None
+              assert z.read("b.txt") == b"second file content"
+              assert z.read("江南-水印.txt").decode("utf-8") == "hello watermark 你好"
+              print("zip ok:", z.namelist())
+          PY
+          rm -f _ci_test.zip
