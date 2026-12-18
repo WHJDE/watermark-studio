@@ -5,7 +5,11 @@
 
 **在浏览器里批量给图片加文字水印的纯前端工具。** 拖入多张图片，实时调整水印样式与压缩参数，一键打包 ZIP 下载。图片只在本地内存里处理，**不会上传到任何服务器**。
 
-> 在线试用：`https://whjde.github.io/watermark-studio/`（开启 GitHub Pages 后可用）
+**在线试用：https://whjde.github.io/watermark-studio/**
+
+![Watermark Studio 界面：左侧水印参数，右侧实时预览与打包下载](docs/screenshot.png)
+
+> **English summary**: A dependency-free, client-side tool for batch-watermarking images: live Canvas preview, tiled or single watermark, export compression, one-click ZIP download (hand-rolled ZIP writer), nothing ever leaves the browser.
 
 ## 功能
 
