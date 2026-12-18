@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watermark Studio — 批量图片加水印</title>
+<meta name="description" content="在浏览器本地批量给图片加文字水印，支持平铺、旋转、透明度、压缩，一键打包 ZIP 下载，图片不会上传。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">W</div>
+    <div>
+      <h1>Watermark Studio</h1>
+      <p>批量给图片加水印 · 全部在浏览器本地完成，图片不会上传</p>
+    </div>
+  </div>
+  <span class="badge">纯前端 · 零依赖</span>
+</header>
+
+<main class="layout">
+  <aside class="panel" aria-label="水印设置">
+    <h2>水印设置</h2>
+
+    <div class="field">
+      <label for="wm-text">文字内容</label>
+      <input id="wm-text" type="text" value="© 江南烟雨 2026" maxlength="60">
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="wm-size">字号 <output id="size-val">32</output> px</label>
+        <input id="wm-size" type="range" min="12" max="120" value="32">
+      </div>
+      <div class="field">
+        <label for="wm-opacity">不透明度 <output id="opacity-val">70%</output></label>
+        <input id="wm-opacity" type="range" min="10" max="100" value="70">
+      </div>
+      <div class="field">
+        <label for="wm-rotate">旋转 <output id="rotate-val">-24°</output></label>
+        <input id="wm-rotate" type="range" min="-90" max="90" value="-24">
+      </div>
+      <div class="field">
+        <label for="wm-color">颜色</label>
+        <div class="color-row">
+          <input id="wm-color" type="color" value="#ffffff">
+          <span class="hint">浅色图上建议配描边</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field toggle-row">
+      <label class="switch">
+        <input id="wm-stroke" type="checkbox" checked>
+        <span>文字描边，保证在任何背景上都清晰</span>
+      </label>
+    </div>
+
+    <div class="field toggle-row">
+      <label class="switch">
+        <input id="wm-tile" type="checkbox" checked>
+        <span>平铺整张图（防裁切搬运）</span>
+      </label>
+    </div>
+
+    <div class="field" id="gap-field">
+      <label for="wm-gap">平铺间距 <output id="gap-val">180</output> px</label>
+      <input id="wm-gap" type="range" min="60" max="480" value="180">
+    </div>
+
+    <div class="field" id="pos-field" hidden>
+      <label for="wm-pos">水印位置</label>
+      <select id="wm-pos">
+        <option value="br" selected>右下角</option>
+        <option value="bl">左下角</option>
+        <option value="tr">右上角</option>
+        <option value="tl">左上角</option>
+        <option value="center">居中</option>
+      </select>
+    </div>
+
+    <hr>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="out-format">输出格式</label>
+        <select id="out-format">
+          <option value="jpeg" selected>JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="out-max">最长边</label>
+        <select id="out-max">
+          <option value="0" selected>保持原尺寸</option>
+          <option value="1920">1920 px</option>
+          <option value="1280">1280 px</option>
+          <option value="800">800 px</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" id="quality-field">
+      <label for="out-quality">压缩质量 <output id="quality-val">90%</output></label>
+      <input id="out-quality" type="range" min="40" max="100" value="90">
+    </div>
+
+    <div class="actions">
+      <button id="btn-zip" class="primary" type="button" disabled>打包下载 ZIP</button>
+      <button id="btn-clear" type="button" disabled>清空</button>
+    </div>
+    <p class="hint" id="status" role="status">添加图片后自动生成带水印的预览。</p>
+  </aside>
+
+  <section class="content" aria-label="图片列表">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="选择或拖入图片">
+      <input id="file-input" type="file" accept="image/*" multiple hidden>
+      <div class="dz-icon" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+      </div>
+      <p class="dz-title">拖拽图片到这里，或点击选择</p>
+      <p class="dz-sub">支持 JPG / PNG / WebP，可一次选多张；文件只在本机内存里处理</p>
+      <button type="button" id="demo-btn" class="link-btn">没有图片？加载示例图试试</button>
+    </div>
+
+    <div class="gallery-head">
+      <h2>预览 <span id="count" class="count">0 张</span></h2>
+      <span class="hint">修改左侧参数会实时重新渲染</span>
+    </div>
+    <div id="gallery" class="gallery"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Watermark Studio · 单页静态站点，可直接部署到 GitHub Pages</span>
+</footer>
+
+<script src="zip.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
